@@ -21,7 +21,7 @@
 
 static_assert(OCTAVE_COUNT > 0);
 
-bool IsKeyPressed(int key);
+bool IsMidiKeyPressed(int key);
 bool IsNotePressed(int note);
 
 int GetHigherPressedKey(int note);

@@ -2,7 +2,7 @@
 
 bool keys_pressed[128] = {0};
 
-bool IsKeyPressed(int key)
+bool IsMidiKeyPressed(int key)
 {
     if (key < 0 || key >= MIDI_RANGE) return false;
     return keys_pressed[key];
@@ -12,7 +12,7 @@ bool IsNotePressed(int note)
 {
     if (note < 0 || note >= OCTAVE) return false;
     for (int key = note; key < MIDI_RANGE; key += OCTAVE) {
-        if (IsKeyPressed(key)) {
+        if (IsMidiKeyPressed(key)) {
             return true;
         }
     }
@@ -23,7 +23,7 @@ int GetHigherPressedKey(int note)
 {
     if (note < 0 || note >= OCTAVE) return -1;
     for (int key = (OCTAVE_COUNT - 1) * OCTAVE + note; key >= 0; key -= OCTAVE) {
-        if (IsKeyPressed(key)) {
+        if (IsMidiKeyPressed(key)) {
             return key;
         }
     }

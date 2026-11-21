@@ -22,7 +22,7 @@ SRC += $(WIDGET_WHEEL)
 SRC += $(WIDGET_MIDI_SELECT)
 
 FLAGS=-Idisplay/ -I./
-LDFLAGS=-lm -lraylib -lrtmidi
+LDFLAGS= submodules/raylib/src/libraylib.a -lrtmidi -lGL -lm -lpthread -ldl -lrt -lX11
 
 
 OBJ=$(SRC:.c=.o)
@@ -30,7 +30,7 @@ OBJ=$(SRC:.c=.o)
 .PHONY: main run clean shaders
 
 main: $(OBJ)
-	$(CC) $(LDFLAGS) $(OBJ) -o $(NAME)
+	$(CC) $(OBJ) $(LDFLAGS) -o $(NAME)
 
 %.o: %.c
 	$(CC) -c $(FLAGS) $< -o $@

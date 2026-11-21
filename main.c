@@ -1,6 +1,5 @@
 #include <pthread.h>
 #include <raylib.h>
-#include <rlgl.h>
 
 #include "shaders.h"
 #include "fonts.h"
@@ -35,7 +34,6 @@ int main()
 
     while (!WindowShouldClose()) {
         BeginDrawing();
-        rlViewport(0, 0, GetRenderWidth(), GetRenderHeight());
 
         int width = GetRenderWidth();
         int height = GetRenderHeight();
