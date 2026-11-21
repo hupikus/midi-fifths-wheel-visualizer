@@ -21,16 +21,21 @@ WIDGET_MIDI_SELECT := $(addprefix display/widgets/midi_select/,$(WIDGET_MIDI_SEL
 SRC += $(WIDGET_WHEEL)
 SRC += $(WIDGET_MIDI_SELECT)
 
+RAYLIB_DIR = submodules/raylib/src
+RAYLIB_LIB = $(RAYLIB_DIR)/libraylib.a
+LIBS := $(shell pkg-config --libs gl x11 wayland-client rtmidi 2>/dev/null)
+
 FLAGS=-Idisplay/ -I./
-LDFLAGS= submodules/raylib/src/libraylib.a -lrtmidi -lGL -lm -lpthread -ldl -lrt -lX11
+LDFLAGS ?=
+LDLIBS ?= $(RAYLIB_LIB) $(LIBS) -lm -lpthread -ldl -lrt
 
 
 OBJ=$(SRC:.c=.o)
 
-.PHONY: main run clean shaders
+.PHONY: main run clean fresh shaders
 
 main: $(OBJ)
-	$(CC) $(OBJ) $(LDFLAGS) -o $(NAME)
+	$(CC) $(LDFLAGS) $(OBJ) $(LDLIBS) -o $(NAME)
 
 %.o: %.c
 	$(CC) -c $(FLAGS) $< -o $@
@@ -42,6 +47,9 @@ display/shaders.o: $(SHADERS_FILE)
 clean:
 	rm -f $(OBJ)
 	rm -f shaders/*.htmp
+
+
+fresh: clean main
 
 
 $(NAME): main
