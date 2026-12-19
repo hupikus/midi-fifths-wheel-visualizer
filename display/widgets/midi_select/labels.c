@@ -16,7 +16,6 @@
 void DeviceLabel(int order, const char *str, Rectangle box)
 {
     if (str == NULL || *str == '\0') return;
-    char *str_new = (char *)str;
 
     float dest_width = box.width * UI_FONT_OCCUPY_SCALE;
     float size = fmaxf(box.height * UI_FONT_SCALE, MIN_UI_FONT_SIZE);
@@ -37,6 +36,7 @@ void DeviceLabel(int order, const char *str, Rectangle box)
     }
 
     // Then truncate until it fits
+    char *str_new = NULL;
     size_t len = strlen(str);
     if (fontDimensions.x > dest_width) {
         if (len < 3) return;
@@ -59,16 +59,16 @@ void DeviceLabel(int order, const char *str, Rectangle box)
             Vector2 newFontDimensions = MeasureTextEx(note_font, str_new, size, 0);
             if (newFontDimensions.x < dest_width) break;
         }
-
+        str = str_new;
     }
 
     Vector2 pos = {
         box.x + (box.width - dest_width) * 0.5f - glyph.offsetX,
         box.y + box.height * 0.5f - fontDimensions.y * 0.5f - glyph.offsetY
     };
-    DrawTextEx(ui_font, str_new, pos, size, 0, NOTE_TEXT_COLOR);
+    DrawTextEx(ui_font, str, pos, size, 0, NOTE_TEXT_COLOR);
 
-    if (str != str_new) {
+    if (str_new != NULL) {
         free(str_new);
     }
 }

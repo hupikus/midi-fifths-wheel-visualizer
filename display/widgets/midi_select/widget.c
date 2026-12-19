@@ -15,6 +15,8 @@
 bool selected = false;
 bool pressed = true;
 
+bool expanded = true;
+
 Rectangle btn;
 
 void MidiSelector_Layout(int width, int height)
@@ -57,5 +59,6 @@ void MidiSelector_Input(struct mouseState *mouse)
 
     if (mouse->left.pressed) {
         // Clicked
+        expanded = !expanded;
     }
 }
