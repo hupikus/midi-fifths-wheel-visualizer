@@ -61,7 +61,7 @@ void MidiSelector_Draw(void)
     DrawRectangleRec(btn, col);
     DrawRectangleLinesEx(btn, 1, UI_PANEL_OUTLINE_COLOR);
 
-    DeviceLabel("Default MIDI Device", btn);
+    DeviceLabel(GetDeviceName(MIDI_SELECTION), btn);
 
     // Full devices list, if expanded
     if (expanded) {
@@ -87,7 +87,7 @@ void MidiSelector_Draw(void)
             if (i == 1 && len == 0) {
                 DeviceLabel("No Devices", list_item);
             } else {
-                DeviceLabel(GetDeviceName(i -1), list_item);
+                DeviceLabel(GetDeviceName(i - 1), list_item);
             }
 
             list_item.y += list_item.height;

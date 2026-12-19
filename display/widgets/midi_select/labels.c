@@ -23,7 +23,7 @@ void DeviceLabel(const char *str, Rectangle box)
     // Get string dimensions
     int index = GetGlyphIndex(note_font, str[0]);
     GlyphInfo glyph = note_font.glyphs[index];
-    Vector2 fontDimensions = MeasureTextEx(note_font, str, size, 0);
+    Vector2 fontDimensions = MeasureTextEx(ui_font, str, size, 0);
     fontDimensions.y = note_font.recs[index].height;
 
     // Decrease size until it fits
@@ -57,14 +57,14 @@ void DeviceLabel(const char *str, Rectangle box)
             str_new[len] = '\0';
             str_new[len - 3] = '.';
 
-            Vector2 newFontDimensions = MeasureTextEx(note_font, str_new, size, 0);
+            Vector2 newFontDimensions = MeasureTextEx(ui_font, str_new, size, 0);
             if (newFontDimensions.x < dest_width) break;
         }
         str = str_new;
     }
 
     Vector2 pos = {
-        box.x + (box.width - dest_width) * 0.5f - glyph.offsetX,
+        box.x + (box.width - dest_width) * 0.5f,
         box.y + box.height * 0.5f - fontDimensions.y * 0.5f - glyph.offsetY
     };
     DrawTextEx(ui_font, str, pos, size, 0, NOTE_TEXT_COLOR);

@@ -20,5 +20,5 @@ void GenerateNoteFont(float size)
 
 void GenerateUIFont(float size)
 {
-    ui_font = LoadFontEx("assets/Spicy Sauce.ttf", size, NULL, 0);
+    ui_font = LoadFontEx("assets/Giphurs-Black.ttf", size, NULL, 0);
 }
