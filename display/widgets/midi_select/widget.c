@@ -11,6 +11,7 @@
 #include "labels.h"
 #include "widgets/layout.h"
 #include "colors.h"
+#include "options.h"
 
 bool selected = false;
 bool pressed = true;
@@ -86,7 +87,7 @@ void MidiSelector_Draw(void)
             if (i == 1 && len == 0) {
                 DeviceLabel("No Devices", list_item);
             } else {
-                DeviceLabel("Some Device", list_item);
+                DeviceLabel(GetDeviceName(i -1), list_item);
             }
 
             list_item.y += list_item.height;
@@ -129,7 +130,15 @@ void ListItem_Input(struct mouseState *mouse)
         if (mouse->y <= list_item.y) { list_item_selected = 0; }
         if (mouse->y >= list_item.y + list_item.height) { list_item_selected = 0; }
 
-        if (list_item_selected == i) break;
+        if (list_item_selected == i) {
+            if (mouse->left.pressed) {
+                // MIDI device selected
+                MIDI_SELECTION = i - 1;
+                expanded = false;
+            }
+
+            break;
+        }
 
         list_item.y += list_item.height;
     }

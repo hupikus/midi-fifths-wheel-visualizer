@@ -25,7 +25,7 @@ typedef struct midiListItem {
 
 midiListItem midiList = {0};
 
-void UI_SetMidiDevice(const char *dev_name, unsigned int dev_port)
+void UI_SetMidiDevice(const char *dev_name, size_t dev_port)
 {
     if (dev_name == NULL) return;
     midiListItem *dev = &midiList;
@@ -88,4 +88,14 @@ void UI_ClearMidiList()
     }
 
     midiList = (midiListItem){0};
+}
+
+const char *GetDeviceName(size_t id)
+{
+    midiListItem *dev = &midiList;
+    while (dev != NULL && id > 0) {
+        dev = dev->next;
+        id--;
+    }
+    return dev->item.name;
 }

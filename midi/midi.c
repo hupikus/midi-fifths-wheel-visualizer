@@ -11,7 +11,7 @@
 #include "widgets/midi_select/widget.h"
 
 RtMidiInPtr midi_in = NULL;
-unsigned int port = 0;
+size_t port = 0;
 
 bool running = true;
 bool connected = false;
@@ -66,9 +66,9 @@ void *InitMidi(void *arg)
     }
 
     while (running) {
-        unsigned int count = rtmidi_get_port_count(midi_in);
+        size_t count = rtmidi_get_port_count(midi_in);
 
-        unsigned int selection = MIDI_SELECTION;
+        size_t selection = MIDI_SELECTION;
         if (selection >= count) {
             selection = 0;
         }
@@ -76,7 +76,7 @@ void *InitMidi(void *arg)
         if (!connected || port < selection) {
             if (connected) { disconnect(); }
 
-            for (unsigned int i = 0; i < count; ++i)
+            for (size_t i = 0; i < count; ++i)
             {
                 int buflen = 256;
                 char buffer[buflen];
