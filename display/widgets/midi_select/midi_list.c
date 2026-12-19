@@ -9,6 +9,8 @@
 
 #include "widgets/midi_select/widget.h"
 
+size_t midiListSize = 0;
+size_t GetMidiListSize() { return midiListSize; }
 
 typedef struct {
 	const char *name;
@@ -32,8 +34,10 @@ void UI_SetMidiDevice(const char *dev_name, unsigned int dev_port)
         if (dev->item.port == dev_port) {
             if (dev->item.name != NULL && strcmp(dev->item.name, dev_name) == 0) {
                 dev->enabled = true;
+                midiListSize += 1;
                 return;
             } else {
+                midiListSize -= 1;
                 dev->enabled = false;
             }
         }
@@ -52,6 +56,7 @@ void UI_SetMidiDevice(const char *dev_name, unsigned int dev_port)
     new_dev->enabled = true;
 
     dev->next = new_dev;
+    midiListSize += 1;
 }
 
 // Remove all disabled devices from UI
@@ -72,6 +77,7 @@ void UI_OptimizeMidiList()
 
 void UI_ClearMidiList()
 {
+    midiListSize = 0;
     midiListItem *dev = midiList.next;
 
     while (dev != NULL) {

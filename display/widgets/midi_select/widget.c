@@ -15,9 +15,13 @@
 bool selected = false;
 bool pressed = true;
 
-bool expanded = true;
+bool expanded = false;
+
+size_t list_item_selected = 0;
 
 Rectangle btn;
+Rectangle list;
+Rectangle list_entry;
 
 void MidiSelector_Layout(int width, int height)
 {
@@ -27,12 +31,27 @@ void MidiSelector_Layout(int width, int height)
         width * SIDE_BUTTON_WIDTH,
         height * SIDE_BUTTON_HEIGHT
     };
-}
 
+    list = (Rectangle){
+        btn.x,
+        btn.y + btn.height,
+        WIDTH / 2,
+        btn.height * (GetMidiListSize() > 0 ? GetMidiListSize() : 1)
+    };
+
+    list_entry = (Rectangle){
+        list.x,
+        list.y - 1,
+        list.width,
+        btn.height
+    };
+}
+#include <stdio.h>
 void MidiSelector_Draw(void)
 {
+    // Top leftmost button
     Color col = UI_PANEL_COLOR;
-    if (selected) {
+    if (selected || expanded) {
         col = UI_PANEL_SELECTED_COLOR;
         if (pressed) {
             col = UI_PANEL_PRESSED_COLOR;
@@ -41,10 +60,41 @@ void MidiSelector_Draw(void)
     DrawRectangleRec(btn, col);
     DrawRectangleLinesEx(btn, 1, UI_PANEL_OUTLINE_COLOR);
 
-    DeviceLabel(0, "Default MIDI Device", btn);
+    DeviceLabel("Default MIDI Device", btn);
+
+    // Full devices list, if expanded
+    if (expanded) {
+
+        size_t len = GetMidiListSize();
+        size_t iter_len = len;
+        if (iter_len == 0) iter_len = 1;
+
+        Rectangle list_item = list_entry;
+        for (size_t i = 1; i <= iter_len; ++i) {
+
+            col = UI_PANEL_COLOR;
+            if (list_item_selected == i) {
+                col = UI_PANEL_SELECTED_COLOR;
+                if (pressed) {
+                    col = UI_PANEL_PRESSED_COLOR;
+                }
+            }
+
+            DrawRectangleRec(list_item, col);
+            DrawRectangleLinesEx(list_item, 1, UI_PANEL_OUTLINE_COLOR);
+
+            if (i == 1 && len == 0) {
+                DeviceLabel("No Devices", list_item);
+            } else {
+                DeviceLabel("Some Device", list_item);
+            }
+
+            list_item.y += list_item.height;
+        }
+    }
 }
 
-void MidiSelector_Input(struct mouseState *mouse)
+void BTN_Input(struct mouseState *mouse)
 {
     selected = false;
     pressed = false;
@@ -55,10 +105,37 @@ void MidiSelector_Input(struct mouseState *mouse)
     if (mouse->y >= btn.y + btn.height) { return; }
 
     selected = true;
-    pressed = mouse->left.down;
 
     if (mouse->left.pressed) {
         // Clicked
         expanded = !expanded;
     }
+}
+
+void ListItem_Input(struct mouseState *mouse)
+{
+    if (!expanded) return;
+
+    size_t len = (GetMidiListSize() > 0 ? GetMidiListSize() : 1);
+    Rectangle list_item = list_entry;
+
+    for (size_t i = 1; i <= len; ++i) {
+        list_item_selected = i;
+
+        if (mouse->x <= list_item.x) { list_item_selected = 0; }
+        if (mouse->x >= list_item.x + list_item.width) { list_item_selected = 0; }
+        if (mouse->y <= list_item.y) { list_item_selected = 0; }
+        if (mouse->y >= list_item.y + list_item.height) { list_item_selected = 0; }
+
+        if (list_item_selected == i) break;
+
+        list_item.y += list_item.height;
+    }
+}
+
+void MidiSelector_Input(struct mouseState *mouse)
+{
+    pressed = mouse->left.down;
+    BTN_Input(mouse);
+    ListItem_Input(mouse);
 }

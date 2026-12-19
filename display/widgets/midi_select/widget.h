@@ -11,5 +11,7 @@ void UI_SetMidiDevice(const char *dev_name, unsigned int dev_port);
 void UI_OptimizeMidiList(void);
 void UI_ClearMidiList(void);
 
+size_t GetMidiListSize(void);
+
 
 #endif // UI_MIDI_SELECT_H

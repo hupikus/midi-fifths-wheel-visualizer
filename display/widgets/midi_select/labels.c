@@ -13,13 +13,14 @@
 #define UI_FONT_OCCUPY_SCALE 0.93
 #define FONT_SIZE_DECREASE_STEP 0.945
 #define MAX_DECREASE_STEPS 14
-void DeviceLabel(int order, const char *str, Rectangle box)
+void DeviceLabel(const char *str, Rectangle box)
 {
     if (str == NULL || *str == '\0') return;
 
     float dest_width = box.width * UI_FONT_OCCUPY_SCALE;
     float size = fmaxf(box.height * UI_FONT_SCALE, MIN_UI_FONT_SIZE);
 
+    // Get string dimensions
     int index = GetGlyphIndex(note_font, str[0]);
     GlyphInfo glyph = note_font.glyphs[index];
     Vector2 fontDimensions = MeasureTextEx(note_font, str, size, 0);
