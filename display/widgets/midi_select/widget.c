@@ -116,7 +116,9 @@ void ListItem_Input(struct mouseState *mouse)
 {
     if (!expanded) return;
 
-    size_t len = (GetMidiListSize() > 0 ? GetMidiListSize() : 1);
+    size_t len = GetMidiListSize();
+    if (len == 0) len = 1;
+    
     Rectangle list_item = list_entry;
 
     for (size_t i = 1; i <= len; ++i) {

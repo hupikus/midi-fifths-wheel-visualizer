@@ -37,6 +37,7 @@ void UI_SetMidiDevice(const char *dev_name, unsigned int dev_port)
                 midiListSize += 1;
                 return;
             } else {
+                assert(midiListSize >= 0);
                 midiListSize -= 1;
                 dev->enabled = false;
             }
