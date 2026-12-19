@@ -27,7 +27,7 @@ void NoteText(circleTransform t, int note)
     Vector2 fontDimensions = MeasureTextEx(note_font, text, size, 0);
     fontDimensions.y = note_font.recs[index].height * scale;
 
-    float verticalOffset = (fontDimensions.y - size) * 0.5f;
+    //float verticalOffset = (fontDimensions.y - size) * 0.5f;
     Vector2 pos = {
         t.position.x - fontDimensions.x * 0.5f,
         t.position.y - fontDimensions.y * 0.5f - offsetY,

@@ -14,7 +14,7 @@ WIDGET_WHEEL = \
     note_text.c
 WIDGET_WHEEL := $(addprefix display/widgets/wheel/,$(WIDGET_WHEEL))
 
-WIDGET_MIDI_SELECT = widget.c midi_list.c
+WIDGET_MIDI_SELECT = widget.c midi_list.c labels.c
 WIDGET_MIDI_SELECT := $(addprefix display/widgets/midi_select/,$(WIDGET_MIDI_SELECT))
 
 

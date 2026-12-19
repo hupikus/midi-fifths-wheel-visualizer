@@ -15,6 +15,8 @@
 #define UI_PANEL_PRESSED_COLOR (Color){90, 90, 90, 255}
 #define UI_PANEL_OUTLINE_COLOR (Color){200, 200, 200, 255}
 
+#define UI_TEXT_COLOR (Color){225, 225, 225, 255}
+
 extern Color startColor;
 extern Color endColor;
 

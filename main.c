@@ -1,5 +1,7 @@
 #include <pthread.h>
 #include <raylib.h>
+#include <rlgl.h>
+#include "/usr/include/GLFW/glfw3.h"
 
 #include "shaders.h"
 #include "fonts.h"

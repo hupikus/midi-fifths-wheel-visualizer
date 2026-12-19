@@ -8,6 +8,7 @@
 #include <raylib.h>
 
 #include "widget.h"
+#include "labels.h"
 #include "widgets/layout.h"
 #include "colors.h"
 
@@ -37,6 +38,8 @@ void MidiSelector_Draw(void)
     }
     DrawRectangleRec(btn, col);
     DrawRectangleLinesEx(btn, 1, UI_PANEL_OUTLINE_COLOR);
+
+    DeviceLabel(0, "Default MIDI Device", btn);
 }
 
 void MidiSelector_Input(struct mouseState *mouse)
