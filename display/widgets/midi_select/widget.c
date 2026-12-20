@@ -4,6 +4,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <assert.h>
+#include <stdio.h>
 
 #include <raylib.h>
 
@@ -47,7 +48,7 @@ void MidiSelector_Layout(int width, int height)
         btn.height
     };
 }
-#include <stdio.h>
+
 void MidiSelector_Draw(void)
 {
     // Top leftmost button
@@ -87,7 +88,7 @@ void MidiSelector_Draw(void)
             if (i == 1 && len == 0) {
                 DeviceLabel("No Devices", list_item);
             } else {
-                DeviceLabel(GetDeviceName(i - 1), list_item);
+                DeviceLabel(GetDeviceName(i), list_item);
             }
 
             list_item.y += list_item.height;
@@ -132,8 +133,11 @@ void ListItem_Input(struct mouseState *mouse)
 
         if (list_item_selected == i) {
             if (mouse->left.pressed) {
+
                 // MIDI device selected
-                MIDI_SELECTION = i - 1;
+                if (GetMidiListSize() > 0) {
+                    MIDI_SELECTION = i;
+                }
                 expanded = false;
             }
 
