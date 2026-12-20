@@ -62,12 +62,16 @@ void MidiSelector_Draw(void)
     DrawRectangleRec(btn, col);
     DrawRectangleLinesEx(btn, 1, UI_PANEL_OUTLINE_COLOR);
 
-    DeviceLabel(GetDeviceName(MIDI_SELECTION), btn);
+    size_t len = GetMidiListSize();
+    const char *label = "No Devices";
+    if (len > 0) {
+        label = GetDeviceName(MIDI_SELECTION);
+    }
+    DeviceLabel(label, btn);
 
     // Full devices list, if expanded
     if (expanded) {
 
-        size_t len = GetMidiListSize();
         size_t iter_len = len;
         if (iter_len == 0) iter_len = 1;
 
@@ -88,10 +92,10 @@ void MidiSelector_Draw(void)
             if (i == 1 && len == 0) {
                 DeviceLabel("No Devices", list_item);
             } else {
-                DeviceLabel(GetDeviceName(i), list_item);
+                DeviceLabel(GetDeviceName(i - 1), list_item);
             }
 
-            list_item.y += list_item.height;
+            list_item.y += list_item.height - 1;
         }
     }
 }
@@ -136,7 +140,7 @@ void ListItem_Input(struct mouseState *mouse)
 
                 // MIDI device selected
                 if (GetMidiListSize() > 0) {
-                    MIDI_SELECTION = i;
+                    MIDI_SELECTION = i - 1;
                 }
                 expanded = false;
             }
@@ -144,7 +148,7 @@ void ListItem_Input(struct mouseState *mouse)
             break;
         }
 
-        list_item.y += list_item.height;
+        list_item.y += list_item.height - 1;
     }
 }
 

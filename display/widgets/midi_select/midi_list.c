@@ -25,6 +25,8 @@ typedef struct midiListItem {
 
 midiListItem midiList = {0};
 
+// Insert a new device with given name and port.
+// Disable all other devices occupying the same port.
 void UI_SetMidiDevice(const char *dev_name, size_t dev_port)
 {
     if (dev_name == NULL) return;
@@ -90,12 +92,31 @@ void UI_ClearMidiList()
     midiList = (midiListItem){0};
 }
 
+// Get next valid device in the list or return NULL.
+midiListItem *getNextDevice(midiListItem *dev)
+{
+    while (dev->next != NULL && !dev->next->enabled) {
+        dev = dev->next;
+    }
+    if (dev->next == NULL) return NULL;
+    return dev->next;
+}
+
+// Get valid device's name at given id, ignoring disabled devices
+// If id is out of bounds, return NULL
 const char *GetDeviceName(size_t id)
 {
     midiListItem *dev = &midiList;
-    while (dev != NULL && id > 0) {
-        dev = dev->next;
-        id--;
+    if (!dev->enabled) {
+        dev = getNextDevice(dev);
+        if (dev == NULL) return NULL;
     }
+
+    while (id > 0) {
+        dev = getNextDevice(dev);
+        if (dev == NULL) return NULL;
+        id -= 1;
+    }
+
     return dev->item.name;
 }
