@@ -2,7 +2,7 @@
 #include <assert.h>
 
 
-Color startColor = ORANGE;
+Color startColor = GOLD;
 Color endColor = PINK;
 
 Color octaveColors[OCTAVE_COUNT] = {0};
