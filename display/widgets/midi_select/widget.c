@@ -60,12 +60,20 @@ void MidiSelector_Draw(void)
         }
     }
     DrawRectangleRec(btn, col);
+    if (UI_GetFailStatus(MIDI_SELECTION)) {
+        DrawRectangleRec(btn, UI_PANEL_ERROR_HIGHLIGHT_COLOR);
+    }
     DrawRectangleLinesEx(btn, 1, UI_PANEL_OUTLINE_COLOR);
 
     size_t len = GetMidiListSize();
+    size_t selection = MIDI_SELECTION;
+    if (selection >= len) {
+        selection = 0;
+    }
+
     const char *label = "No Devices";
     if (len > 0) {
-        label = GetDeviceName(MIDI_SELECTION);
+        label = GetDeviceName(selection);
     }
     DeviceLabel(label, btn);
 
@@ -87,6 +95,13 @@ void MidiSelector_Draw(void)
             }
 
             DrawRectangleRec(list_item, col);
+            if (UI_GetFailStatus(i - 1)) {
+                DrawRectangleRec(list_item, UI_PANEL_ERROR_HIGHLIGHT_COLOR);
+            // Highlight selected if selection is not fallback
+            } else if (selection == i && selection == MIDI_SELECTION) {
+                DrawRectangleRec(list_item, UI_PANEL_SELECTED_HIGHLIGHT_COLOR);
+            }
+
             DrawRectangleLinesEx(list_item, 1, UI_PANEL_OUTLINE_COLOR);
 
             if (i == 1 && len == 0) {

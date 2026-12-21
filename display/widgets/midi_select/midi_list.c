@@ -21,6 +21,7 @@ typedef struct {
 typedef struct midiListItem {
     midiDevice item;
     bool enabled;
+    bool failed;
     struct midiListItem *next;
 } midiListItem;
 
@@ -54,6 +55,7 @@ void setEnabled(midiListItem *dev, bool enabled)
 
     if (enabled) {
         dev->enabled = true;
+        dev->failed = false;
         midiListSize += 1;
     } else {
         dev->enabled = false;
@@ -78,6 +80,7 @@ bool initDevice(midiListItem * dev, const char *dev_name, size_t dev_port)
 
     dev->item = (midiDevice){name, dev_port};
     dev->next = NULL;
+    dev->failed = false;
 
     setEnabled(dev, true);
     return true;
@@ -204,17 +207,46 @@ void UI_ClearMidiList()
 }
 
 
-// Get valid device's name at given id, ignoring disabled devices
-// If id is out of bounds, return NULL
-const char *GetDeviceName(size_t id)
+// Get valid device's name at given port.
+// Returns the first match.
+// If not found, returns NULL.
+const char *GetDeviceName(size_t port)
 {
     midiListItem *dev = getFirstDevice();
 
-    while (dev != NULL && id > 0) {
-        id -= 1;
+    while (dev != NULL) {
+        if (dev->item.port == port) {
+            return dev->item.name;
+        }
         dev = getNextDevice(dev);
     }
+    return NULL;
+}
 
-    if (dev == NULL) return NULL;
-    return dev->item.name;
+// Gets failed flag of the first valid device at given port.
+// If not found, returns false.
+bool UI_GetFailStatus(size_t port)
+{
+    midiListItem *dev = getFirstDevice();
+
+    while (dev != NULL) {
+        if (dev->item.port == port) {
+            return dev->failed;
+        }
+        dev = getNextDevice(dev);
+    }
+    return false;
+}
+
+// Sets failed flag of all valid device at given port, if found.
+void UI_SetFailStatus(size_t port, bool status)
+{
+    midiListItem *dev = getFirstDevice();
+
+    while (dev != NULL) {
+        if (dev->item.port == port) {
+            dev->failed = status;
+        }
+        dev = getNextDevice(dev);
+    }
 }

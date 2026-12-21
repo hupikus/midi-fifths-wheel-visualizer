@@ -99,6 +99,8 @@ void *InitMidi(void *arg)
 
         if (!midi_in->ok) {
             midi_error("RtMidi failed to report device count");
+            UI_SetFailStatus(port, true);
+
             midi_in->ok = true;
             error_usleep();
             continue;
@@ -126,6 +128,8 @@ void *InitMidi(void *arg)
             rtmidi_get_port_name(midi_in, dev_port, &buffer[0], &buflen);
             if (!buffer[0] || !midi_in->ok) {
                 midi_error("Failed to get device name");
+                UI_SetFailStatus(dev_port, true);
+
                 midi_in->ok = true;
                 continue;
             }
@@ -143,6 +147,8 @@ void *InitMidi(void *arg)
 
                 if (!midi_in->ok) {
                     midi_error("Failed to connect to device");
+                    UI_SetFailStatus(dev_port, true);
+
                     midi_in->ok = true;
                     break;
                 }
@@ -150,6 +156,7 @@ void *InitMidi(void *arg)
 
                 port = dev_port;
                 connected = true;
+                UI_SetFailStatus(port, false);
             }
         }
 

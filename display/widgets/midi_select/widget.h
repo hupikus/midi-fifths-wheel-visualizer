@@ -14,7 +14,10 @@ void UI_SetMaxPort(size_t port);
 void UI_OptimizeMidiList(void);
 void UI_ClearMidiList(void);
 
+bool UI_GetFailStatus(size_t port);
+void UI_SetFailStatus(size_t port, bool status);
+
 size_t GetMidiListSize(void);
-const char *GetDeviceName(size_t id);
+const char *GetDeviceName(size_t port);
 
 #endif // UI_MIDI_SELECT_H
