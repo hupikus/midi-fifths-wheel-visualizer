@@ -62,10 +62,16 @@ void setEnabled(midiListItem *dev, bool enabled)
     }
 }
 
-// Initialize a new device.
+// Initialize a new device on ZERO ALLOCATED memory or a valid object.
 bool initDevice(midiListItem * dev, const char *dev_name, size_t dev_port)
 {
     setEnabled(dev, false);
+
+    // Free the old name
+    if (dev->item.name != NULL) {
+        free(dev->item.name);
+        dev->item.name = NULL;
+    }
 
     char *name = strdup(dev_name);
     if (name == NULL) return false;
@@ -118,12 +124,6 @@ void UI_SetMidiDevice(const char *dev_name, size_t dev_port)
                 if (!created && !dev->enabled) {
                     midiListItem *next = dev->next;
 
-                    // Free the old name
-                    if (dev->item.name != NULL) {
-                        free(dev->item.name);
-                        dev->item.name = NULL;
-                    }
-
                     created = initDevice(dev, dev_name, dev_port);
                     dev->next = next;
                     if (!created) {
@@ -147,7 +147,7 @@ void UI_SetMidiDevice(const char *dev_name, size_t dev_port)
 
     assert(dev != NULL);
 
-    midiListItem *new_dev = malloc(sizeof(midiListItem));
+    midiListItem *new_dev = calloc(1, sizeof(midiListItem));
     if (new_dev == NULL) return;
 
     if (!initDevice(new_dev, dev_name, dev_port)) {

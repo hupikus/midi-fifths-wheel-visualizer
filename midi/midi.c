@@ -60,8 +60,11 @@ void disconnect()
 
 void midi_error(const char *msg)
 {
-    fprintf(stderr, "%s: ", msg);
+    fprintf(stderr, "%s.\n", msg);
 
+    return;
+
+    //fprintf(stderr, "ok=%d msg=%p\n", midi_in->ok, (void *)midi_in->msg);
     if (midi_in == NULL || midi_in->msg == NULL) {
         fprintf(stderr, "Unknown.\n");
     } else {
@@ -78,17 +81,25 @@ void *InitMidi(void *arg)
 {
     midi_in = rtmidi_in_create_default();
 
-    if (midi_in == NULL)
+    if (midi_in == NULL || !midi_in->ok || midi_in->ptr == NULL)
     {
         midi_error("Failed to initialize RtMidi client");
+        if (midi_in) rtmidi_in_free(midi_in);
+        midi_in = NULL;
         return NULL;
     }
+
+    enum RtMidiApi api = rtmidi_in_get_current_api(midi_in);
+
+    fprintf(stderr, "RtMidi version: %s\n", rtmidi_get_version());
+    fprintf(stderr, "RtMidi API: %s\n", rtmidi_api_name(api));
 
     while (running) {
         size_t count = rtmidi_get_port_count(midi_in);
 
         if (!midi_in->ok) {
             midi_error("RtMidi failed to report device count");
+            midi_in->ok = true;
             error_usleep();
             continue;
         }
@@ -115,6 +126,7 @@ void *InitMidi(void *arg)
             rtmidi_get_port_name(midi_in, dev_port, &buffer[0], &buflen);
             if (!buffer[0] || !midi_in->ok) {
                 midi_error("Failed to get device name");
+                midi_in->ok = true;
                 continue;
             }
 
@@ -126,11 +138,12 @@ void *InitMidi(void *arg)
                     disconnect();
                 }
 
-                printf("Connecting to device %s on port %zu\n", &buffer[0], port);
+                printf("Connecting to device %s on port %zu\n", &buffer[0], dev_port);
                 rtmidi_open_port(midi_in, dev_port, "Keyboard");
 
                 if (!midi_in->ok) {
                     midi_error("Failed to connect to device");
+                    midi_in->ok = true;
                     break;
                 }
                 rtmidi_in_set_callback(midi_in, MidiCallback, NULL);
