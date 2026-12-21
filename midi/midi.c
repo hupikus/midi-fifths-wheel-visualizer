@@ -12,10 +12,10 @@
 
 RtMidiInPtr midi_in = NULL;
 size_t port = 0;
+unsigned int optimize_count = 0;
 
 bool running = true;
 bool connected = false;
-bool midi_error = false;
 
 #define MIDI_OFF 0
 #define MIDI_ON 64
@@ -30,6 +30,8 @@ void MidiCallback(double timestamp,
                    size_t msg_size,
                    void *user_data)
 {
+    if (msg_size < 1) return;
+
     unsigned char status = msg[0] & 0xF0;
     unsigned char channel = msg[0] & 0x0F;
 
@@ -47,67 +49,115 @@ void MidiCallback(double timestamp,
     }
 }
 
-
 void disconnect()
 {
+    if (midi_in == NULL || !connected) return;
+
     rtmidi_in_cancel_callback(midi_in);
     rtmidi_close_port(midi_in);
     connected = false;
+}
+
+void midi_error(const char *msg)
+{
+    fprintf(stderr, "%s: ", msg);
+
+    if (midi_in == NULL || midi_in->msg == NULL) {
+        fprintf(stderr, "Unknown.\n");
+    } else {
+        fprintf(stderr, "%s\n", midi_in->msg);
+    }
+}
+
+void error_usleep()
+{
+    usleep(ERROR_RECONNECT_TIME * 1000);
 }
 
 void *InitMidi(void *arg)
 {
     midi_in = rtmidi_in_create_default();
 
-    if (!midi_in)
+    if (midi_in == NULL)
     {
-        midi_error = true;
+        midi_error("Failed to initialize RtMidi client");
         return NULL;
     }
 
     while (running) {
         size_t count = rtmidi_get_port_count(midi_in);
 
+        if (!midi_in->ok) {
+            midi_error("RtMidi failed to report device count");
+            error_usleep();
+            continue;
+        }
+
+        // Selected device, fallback to the first available
         size_t selection = MIDI_SELECTION;
         if (selection >= count) {
             selection = 0;
         }
 
-        if (!connected || port < selection) {
-            if (connected) { disconnect(); }
 
-            for (size_t i = 0; i < count; ++i)
-            {
-                int buflen = 256;
-                char buffer[buflen];
-
-                enum RtMidiErrorType error;
-                rtmidi_get_port_name(midi_in, i, &buffer[0], &buflen);
-                if (!buffer[0]) continue;
-
-                UI_SetMidiDevice(&buffer[0], i);
-                if (i < selection) {
-                    continue;
-                }
-
-                rtmidi_open_port(midi_in, i, "Keyboard");
-                port = i;
-                printf("Connecting to keyboard %s on port %u\n", &buffer[0], port);
-                connected = true;
-
-                rtmidi_in_set_callback(midi_in, MidiCallback, NULL);
-                break;
-            }
-        }
         if (connected && port >= count)
         {
             disconnect();
         }
 
+        // Go through all available devices
+        for (size_t dev_port = 0; dev_port < count; ++dev_port)
+        {
+            int buflen = 256;
+            char buffer[buflen];
+            buffer[0] = '\0';
+
+            rtmidi_get_port_name(midi_in, dev_port, &buffer[0], &buflen);
+            if (!buffer[0] || !midi_in->ok) {
+                midi_error("Failed to get device name");
+                continue;
+            }
+
+            UI_SetMidiDevice(&buffer[0], dev_port);
+            // Continue if either not connected or connected on a different port
+            if (dev_port == selection && (!connected || port != dev_port)) {
+                
+                if (connected) {
+                    disconnect();
+                }
+
+                printf("Connecting to device %s on port %zu\n", &buffer[0], port);
+                rtmidi_open_port(midi_in, dev_port, "Keyboard");
+
+                if (!midi_in->ok) {
+                    midi_error("Failed to connect to device");
+                    break;
+                }
+                rtmidi_in_set_callback(midi_in, MidiCallback, NULL);
+
+                port = dev_port;
+                connected = true;
+            }
+        }
+
+        // Device outside the scanned range should disappear from the UI
+        if (count > 0) {
+            UI_SetMaxPort(count - 1);
+        }
+
+        if (++optimize_count >= LIST_OPTIMIZE_PERIOD) {
+            optimize_count = 0;
+            UI_OptimizeMidiList();
+        }
+
         usleep(RECONNECT_TIME * 1000);
     }
 
+    disconnect();
+
     rtmidi_in_free(midi_in);
+    midi_in = NULL;
+    return NULL;
 }
 
 void TerminateMidi()

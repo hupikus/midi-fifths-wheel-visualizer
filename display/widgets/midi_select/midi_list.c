@@ -14,7 +14,7 @@ size_t midiListSize = 0;
 size_t GetMidiListSize() { return midiListSize; }
 
 typedef struct {
-	const char *name;
+	char *name;
 	size_t port;
 } midiDevice;
 
@@ -36,17 +36,44 @@ midiListItem *getNextDevice(midiListItem *dev)
     return dev->next;
 }
 
-// Initialize a new device
+// Get first valid device in the list or return NULL.
+midiListItem *getFirstDevice()
+{
+    midiListItem *dev = &midiList;
+    if (!dev->enabled) {
+        dev = getNextDevice(dev);
+        if (dev == NULL) return NULL;
+    }
+    return dev;
+}
+
+void setEnabled(midiListItem *dev, bool enabled)
+{
+    if (dev == NULL) return;
+    if (enabled == dev->enabled) return;
+
+    if (enabled) {
+        dev->enabled = true;
+        midiListSize += 1;
+    } else {
+        dev->enabled = false;
+        assert(midiListSize > 0);
+        midiListSize -= 1;
+    }
+}
+
+// Initialize a new device.
 bool initDevice(midiListItem * dev, const char *dev_name, size_t dev_port)
 {
-    const char *name = strdup(dev_name);
+    setEnabled(dev, false);
+
+    char *name = strdup(dev_name);
     if (name == NULL) return false;
 
     dev->item = (midiDevice){name, dev_port};
-
     dev->next = NULL;
-    dev->enabled = true;
-    midiListSize += 1;
+
+    setEnabled(dev, true);
     return true;
 }
 
@@ -54,8 +81,10 @@ bool initDevice(midiListItem * dev, const char *dev_name, size_t dev_port)
 void listItemFree(midiListItem *dev, bool head)
 {
     if (dev == NULL) return;
+    setEnabled(dev, false);
     if (dev->item.name != NULL) {
         free(dev->item.name);
+        dev->item.name = NULL;
     }
     if (!head) {
         free(dev);
@@ -70,7 +99,6 @@ void UI_SetMidiDevice(const char *dev_name, size_t dev_port)
 {
     if (dev_name == NULL) return;
     midiListItem *dev = &midiList;
-    bool first = true;
     // Whether the device was already created / enabled
     // Walks the rest of the list to disable devices on the same port
     bool created = false;
@@ -78,24 +106,33 @@ void UI_SetMidiDevice(const char *dev_name, size_t dev_port)
     while (1) {
         if (dev->item.port == dev_port) {
             if (dev->item.name != NULL && strcmp(dev->item.name, dev_name) == 0) {
-                if (!created && !dev->enabled) {
-                    dev->enabled = true;
-                    midiListSize += 1;
+                if (!created) {
+                    setEnabled(dev, true);
                     created = true;
+                } else {
+                    // A duplicate
+                    setEnabled(dev, false);
                 }
             } else {
-                // Populating the head
-                if (!created && first) {
+                // Populating the head if it's disabled
+                if (!created && !dev->enabled) {
                     midiListItem *next = dev->next;
+
+                    // Free the old name
+                    if (dev->item.name != NULL) {
+                        free(dev->item.name);
+                        dev->item.name = NULL;
+                    }
+
                     created = initDevice(dev, dev_name, dev_port);
                     dev->next = next;
+                    if (!created) {
+                        setEnabled(dev, false);
+                    }
                 }
-
                 // Or disabling the port match
-                if (dev->enabled) {
-                    assert(midiListSize > 0);
-                    midiListSize -= 1;
-                    dev->enabled = false;
+                else {
+                    setEnabled(dev, false);
                 }
             }
         }
@@ -103,8 +140,6 @@ void UI_SetMidiDevice(const char *dev_name, size_t dev_port)
         if (dev->next != NULL) {
             dev = dev->next;
         } else { break; }
-
-        first = false;
     }
 
     // Device already created
@@ -115,9 +150,26 @@ void UI_SetMidiDevice(const char *dev_name, size_t dev_port)
     midiListItem *new_dev = malloc(sizeof(midiListItem));
     if (new_dev == NULL) return;
 
-    initDevice(new_dev, dev_name, dev_port);
+    if (!initDevice(new_dev, dev_name, dev_port)) {
+        listItemFree(new_dev, false);
+        return;
+    }
 
     dev->next = new_dev;
+}
+
+// Disable all enabled devices with that port.
+void UI_SetMaxPort(size_t port)
+{
+    midiListItem *dev = getFirstDevice();
+
+    while (dev != NULL) {
+        if (dev->item.port > port) {
+            setEnabled(dev, false);
+        }
+
+        dev = getNextDevice(dev);
+    }
 }
 
 // Remove all disabled devices from list
@@ -139,7 +191,6 @@ void UI_OptimizeMidiList()
 
 void UI_ClearMidiList()
 {
-    midiListSize = 0;
     midiListItem *dev = midiList.next;
 
     while (dev != NULL) {
@@ -149,6 +200,7 @@ void UI_ClearMidiList()
     }
 
     listItemFree(&midiList, true);
+    midiListSize = 0;
 }
 
 
@@ -156,17 +208,13 @@ void UI_ClearMidiList()
 // If id is out of bounds, return NULL
 const char *GetDeviceName(size_t id)
 {
-    midiListItem *dev = &midiList;
-    if (!dev->enabled) {
-        dev = getNextDevice(dev);
-        if (dev == NULL) return NULL;
-    }
+    midiListItem *dev = getFirstDevice();
 
-    while (id > 0) {
-        dev = getNextDevice(dev);
-        if (dev == NULL) return NULL;
+    while (dev != NULL && id > 0) {
         id -= 1;
+        dev = getNextDevice(dev);
     }
 
+    if (dev == NULL) return NULL;
     return dev->item.name;
 }

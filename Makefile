@@ -25,7 +25,7 @@ RAYLIB_DIR = submodules/raylib/src
 RAYLIB_LIB = $(RAYLIB_DIR)/libraylib.a
 LIBS := $(shell pkg-config --libs gl x11 wayland-client rtmidi 2>/dev/null)
 
-FLAGS=-Idisplay/ -I./
+FLAGS=-Idisplay/ -I./ -Wall -Wextra -Wno-unused
 LDFLAGS ?=
 LDLIBS ?= $(RAYLIB_LIB) $(LIBS) -lm -lpthread -ldl -lrt
 
