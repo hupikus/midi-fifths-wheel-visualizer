@@ -9,6 +9,9 @@
 
 #include "keys.h"
 
+#define OPTIMIZE_TIME NOTE_FADE_TIME * 3.0
+float optimize_timer = 0.0;
+
 void DrawNoteGlow(circleTransform t, Color color)
 {
     DrawCircleGlow(t.position, t.radius, t.radius * NOTE_GLOW_SCALE, color);
@@ -72,6 +75,12 @@ void Notes(circleTransform t)
         }
 
         NoteText(noteCircle, note);
+    }
+
+    optimize_timer += GetFrameTime();
+    if (optimize_timer >= OPTIMIZE_TIME) {
+        FilterReleasedKeys(NOTE_FADE_TIME);
+        optimize_timer = 0.0;
     }
 
 }

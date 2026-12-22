@@ -50,6 +50,7 @@ int GetLaterPressedKey(int note)
     return max_key;
 }
 
+// Reset keys whose release time is above the given treshold
 void FilterReleasedKeys(double fade_time)
 {
     double due_time = GetTime() + fade_time;
