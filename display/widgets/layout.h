@@ -17,6 +17,8 @@ extern float NOTE_GLOW_SCALE;
 extern float NOTE_POLYGON_THICKNESS;
 extern float NOTE_POLYGON_GLOW_THICKNESS;
 
+extern double NOTE_FADE_TIME;
+
 extern float CIRCLE_DEFAULT_RADIUS;
 
 #define UI_MIN_WIDTH 400

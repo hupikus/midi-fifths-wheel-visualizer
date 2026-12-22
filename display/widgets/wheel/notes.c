@@ -9,7 +9,6 @@
 
 #include "keys.h"
 
-
 void DrawNoteGlow(circleTransform t, Color color)
 {
     DrawCircleGlow(t.position, t.radius, t.radius * NOTE_GLOW_SCALE, color);
@@ -36,6 +35,8 @@ void Notes(circleTransform t)
         }
     }
 
+    double time = GetTime();
+
     NotePolygon(t);
 
     for (int i = 0; i < OCTAVE; ++i) {
@@ -47,13 +48,26 @@ void Notes(circleTransform t)
         noteCircle.radius = t.radius * NOTE_RADIUS_SCALE;
 
         Color col = NOTE_DULL_COLOR;
-        if (pressed[note]) {
-            col = GetKeyColor(GetHigherPressedKey(note));
-            DrawNoteGlow(noteCircle, col);
-        }
         DrawCircleSector(noteCircle.position, noteCircle.radius, 0, 360, 100, col);
 
-        if (!pressed[note]) {
+        int pick = GetLaterPressedKey(note);
+        if (pick != -1) {
+            col = GetKeyColor(pick);
+
+            if (!pressed[note]) {
+                float fade = 1.0 - ((time - GetKeyToggleTime(pick)) / NOTE_FADE_TIME);
+                if (fade >= 0.0) {
+                    col.a = (fade * 255.0);
+                } else {
+                    col.a = 0;
+                }
+            }
+            
+            if (col.a != 0) {
+                DrawNoteGlow(noteCircle, col);
+                DrawCircleSector(noteCircle.position, noteCircle.radius, 0, 360, 100, col);
+            }
+        } else {
             DrawCircleSectorLines(noteCircle.position, noteCircle.radius, 0, 360, 100, NOTE_OUTLINE_COLOR);
         }
 

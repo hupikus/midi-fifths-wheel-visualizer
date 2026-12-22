@@ -33,5 +33,5 @@ void main()
 	// Sine
 	//float mapped = 1.0 - sin((progress * PI) / 2.0);
 
-	finalColor.a = mapped * alpha;
+	finalColor.a = mapped * alpha * color.a;
 }

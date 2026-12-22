@@ -1,6 +1,10 @@
+#include <raylib.h>
 #include "keys.h"
 
-bool keys_pressed[128] = {0};
+bool keys_pressed[MIDI_RANGE] = {0};
+double keys_last_toggled[MIDI_RANGE] = {0};
+
+unsigned int pressed_count = 0;
 
 bool IsMidiKeyPressed(int key)
 {
@@ -19,27 +23,58 @@ bool IsNotePressed(int note)
     return false;
 }
 
-int GetHigherPressedKey(int note)
+double GetKeyToggleTime(int key)
 {
+    if (key < 0 || key >= MIDI_RANGE) return -1.0;
+    return keys_last_toggled[key];
+}
+
+// Returns later pressed (or released) key or -1. Prefers pressed keys.
+int GetLaterPressedKey(int note)
+{
+    double max = 0.0;
+    int max_key = -1;
+    bool has_pressed_keys = false;
+
     if (note < 0 || note >= OCTAVE) return -1;
-    for (int key = (OCTAVE_COUNT - 1) * OCTAVE + note; key >= 0; key -= OCTAVE) {
-        if (IsMidiKeyPressed(key)) {
-            return key;
+    for (int key = note; key < MIDI_RANGE; key += OCTAVE) {
+        bool pressed = IsMidiKeyPressed(key);
+        double time = GetKeyToggleTime(key);
+
+        if ((pressed == has_pressed_keys && time > max) || (pressed && !has_pressed_keys)) {
+            max = time;
+            max_key = key;
+        }
+        has_pressed_keys |= pressed;
+    }
+    return max_key;
+}
+
+void FilterReleasedKeys(double fade_time)
+{
+    double due_time = GetTime() + fade_time;
+
+    for (int key = 0; key < MIDI_RANGE; ++key) {
+        if (!IsMidiKeyPressed(key) && GetKeyToggleTime(key) >= due_time) {
+            keys_last_toggled[key] = 0.0;
         }
     }
-    return -1;
 }
 
 void PressKey(int key)
 {
     if (key < 0 || key >= MIDI_RANGE) return;
     keys_pressed[key] = true;
+    keys_last_toggled[key] = GetTime();
+    pressed_count += 1;
 }
 
 void ReleaseKey(int key)
 {
     if (key < 0 || key >= MIDI_RANGE) return;
     keys_pressed[key] = false;
+    keys_last_toggled[key] = GetTime();
+    pressed_count -= 1;
 }
 
 const char *notes[OCTAVE] = {"C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"};

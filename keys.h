@@ -24,7 +24,9 @@ static_assert(OCTAVE_COUNT > 0);
 bool IsMidiKeyPressed(int key);
 bool IsNotePressed(int note);
 
-int GetHigherPressedKey(int note);
+int GetLaterPressedKey(int note);
+double GetKeyToggleTime(int key);
+void FilterReleasedKeys(double fade_time);
 
 void PressKey(int key);
 void ReleaseKey(int key);

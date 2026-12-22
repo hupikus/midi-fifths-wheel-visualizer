@@ -31,11 +31,11 @@ void NotePolygon(circleTransform t)
 
         Vector2 posA = GetNotePosition(t, points[i]);
         int noteA = GetFifthsWheelNote(points[i]);
-        Color colA = GetKeyColor(GetHigherPressedKey(noteA));
+        Color colA = GetKeyColor(GetLaterPressedKey(noteA));
 
         Vector2 posB = GetNotePosition(t, points[j]);
         int noteB = GetFifthsWheelNote(points[j]);
-        Color colB = GetKeyColor(GetHigherPressedKey(noteB));
+        Color colB = GetKeyColor(GetLaterPressedKey(noteB));
 
         float relScale = t.radius / CIRCLE_DEFAULT_RADIUS;
         float thick = NOTE_POLYGON_THICKNESS * relScale;
