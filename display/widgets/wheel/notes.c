@@ -9,7 +9,7 @@
 
 #include "keys.h"
 
-#define OPTIMIZE_TIME NOTE_FADE_TIME * 3.0
+#define OPTIMIZE_TIME 1.3
 float optimize_timer = 0.0;
 
 void DrawNoteGlow(circleTransform t, Color color)
@@ -24,6 +24,15 @@ Vector2 GetNotePosition(circleTransform t, int order)
         t.position.x + cos(angle) * t.radius,
         t.position.y + sin(angle) * t.radius,
     };
+}
+
+// Get 0..1 fade value of released note
+float GetKeyFade(double time, int key)
+{
+    float fade = 1.0 - ((time - GetKeyToggleTime(key)) / NOTE_FADE_TIME);
+    if (fade <= 0.0) fade = 0.0;
+    if (fade >= 1.0) fade = 1.0;
+    return fade;
 }
 
 void Notes(circleTransform t)
@@ -57,13 +66,10 @@ void Notes(circleTransform t)
         if (pick != -1) {
             col = GetKeyColor(pick);
 
+            // Fade only released notes
             if (!pressed[note]) {
-                float fade = 1.0 - ((time - GetKeyToggleTime(pick)) / NOTE_FADE_TIME);
-                if (fade >= 0.0) {
-                    col.a = (fade * 255.0);
-                } else {
-                    col.a = 0;
-                }
+                float fade = GetKeyFade(time, pick);
+                col.a = (fade * 255.0);
             }
             
             if (col.a != 0) {

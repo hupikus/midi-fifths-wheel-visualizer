@@ -16,6 +16,7 @@ void Wheel_Input(struct mouseState *mouse);
 circleTransform GetCircleTransform(int width, int height);
 void Circle(circleTransform t);
 void Notes(circleTransform t);
+float GetKeyFade(double time, int key);
 Vector2 GetNotePosition(circleTransform t, int order);
 
 void NoteText(circleTransform t, int note);

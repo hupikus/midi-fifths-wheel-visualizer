@@ -1,4 +1,6 @@
+#include <string.h>
 #include <raylib.h>
+
 #include "keys.h"
 
 bool keys_pressed[MIDI_RANGE] = {0};
@@ -60,6 +62,11 @@ void FilterReleasedKeys(double fade_time)
             keys_last_toggled[key] = 0.0;
         }
     }
+}
+
+void ResetReleasedKeys()
+{
+    memset(keys_last_toggled, 0, sizeof(keys_last_toggled));
 }
 
 void PressKey(int key)

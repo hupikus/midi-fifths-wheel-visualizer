@@ -26,6 +26,8 @@ bool IsNotePressed(int note);
 
 int GetLaterPressedKey(int note);
 double GetKeyToggleTime(int key);
+
+void ResetReleasedKeys();
 void FilterReleasedKeys(double fade_time);
 
 void PressKey(int key);
