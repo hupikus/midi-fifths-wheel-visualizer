@@ -13,7 +13,6 @@ Device selection is in untested state.
 
 # Todo
 
-- Released chords fade away slowly
 - Chord name dislplay
 - Custom color scheme
 - Piano keyboard widget
